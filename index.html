@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowMate — Smart Automation &amp; Productivity</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --indigo-50: #eef2ff;
+      --indigo-100: #e0e7ff;
+      --indigo-200: #c7d2fe;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-700: #4338ca;
+      --indigo-900: #312e81;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --high-bg: #fef2f2;
+      --high-text: #dc2626;
+      --high-border: #fecaca;
+      --med-bg: #fffbeb;
+      --med-text: #d97706;
+      --med-border: #fde68a;
+      --low-bg: #ecfdf5;
+      --low-text: #059669;
+      --low-border: #a7f3d0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px -6px rgba(79, 70, 229, 0.12), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.10), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(79, 70, 229, 0.08), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--indigo-600), var(--indigo-500));
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .brand p {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border: 1px solid var(--indigo-200);
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--indigo-600);
+    }
+
+    /* Stats Bar */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-card.highlight {
+      background: linear-gradient(135deg, var(--indigo-600), var(--indigo-700));
+      border-color: var(--indigo-600);
+      color: #ffffff;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-card.highlight .stat-label {
+      color: var(--indigo-100);
+    }
+
+    .stat-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .stat-card.highlight .stat-sub {
+      color: var(--indigo-100);
+    }
+
+    .stat-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--indigo-50);
+      color: var(--indigo-600);
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .stat-card.highlight .stat-icon {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+    }
+
+    /* Main Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 150px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border);
+      background: #fcfdff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+      background: #ffffff;
+    }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      flex-wrap: wrap;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo-600), var(--indigo-700));
+      color: #ffffff;
+      padding: 11px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 0.92rem;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -4px rgba(79, 70, 229, 0.55);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border: 1px solid var(--indigo-200);
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+    }
+
+    .btn-secondary:hover {
+      background: var(--indigo-100);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-weight: 500;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .status-banner.success {
+      background: var(--indigo-50);
+      color: var(--indigo-900);
+      border: 1px solid var(--indigo-200);
+    }
+
+    .status-banner.error {
+      background: var(--high-bg);
+      color: var(--high-text);
+      border: 1px solid var(--high-border);
+    }
+
+    /* Tasks Section */
+    .tasks-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: inline-flex;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .filter-btn {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .filter-btn.active {
+      background: #ffffff;
+      color: var(--indigo-700);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .task-card:hover {
+      border-color: var(--indigo-200);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .task-card.completed {
+      background: #f8fafc;
+      opacity: 0.78;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: grid;
+      place-items: center;
+      transition: all 0.15s ease;
+    }
+
+    .task-checkbox:hover {
+      border-color: var(--indigo-500);
+    }
+
+    .task-checkbox:checked {
+      background: var(--indigo-600);
+      border-color: var(--indigo-600);
+    }
+
+    .task-checkbox:checked::after {
+      content: "✓";
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .task-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      word-break: break-word;
+    }
+
+    .task-card.completed .task-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    .task-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+    }
+
+    .badge-high {
+      background: var(--high-bg);
+      color: var(--high-text);
+      border-color: var(--high-border);
+    }
+
+    .badge-medium {
+      background: var(--med-bg);
+      color: var(--med-text);
+      border-color: var(--med-border);
+    }
+
+    .badge-low {
+      background: var(--low-bg);
+      color: var(--low-text);
+      border-color: var(--low-border);
+    }
+
+    .badge-action {
+      background: var(--indigo-50);
+      color: var(--indigo-700);
+      border-color: var(--indigo-200);
+      cursor: pointer;
+    }
+
+    .badge-action:hover {
+      background: var(--indigo-100);
+    }
+
+    .task-preview {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--indigo-50);
+      border: 1px solid var(--indigo-200);
+      color: var(--indigo-900);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .btn-copy {
+      background: #ffffff;
+      color: var(--indigo-700);
+      border: 1px solid var(--indigo-200);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      flex-shrink: 0;
+    }
+
+    .btn-copy:hover {
+      background: var(--indigo-100);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-outline-danger {
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .btn-outline-danger:hover {
+      background: var(--high-bg);
+      color: var(--high-text);
+      border-color: var(--high-border);
+    }
+
+    .badge-time {
+      background: var(--surface-soft);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-delete {
+      background: transparent;
+      color: #94a3b8;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      background: var(--high-bg);
+      color: var(--high-text);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 42px 20px;
+      border: 1.5px dashed var(--indigo-200);
+      border-radius: var(--radius-md);
+      background: #fafbff;
+      color: var(--text-muted);
+    }
+
+    .empty-state-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state h3 {
+      font-size: 1rem;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-logout {
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+    }
+
+    .btn-logout:hover {
+      background: var(--high-bg);
+      color: var(--high-text);
+      border-color: var(--high-border);
+    }
+
+    /* Auth Card */
+    .auth-wrap {
+      max-width: 440px;
+      margin: 28px auto 0;
+    }
+
+    .auth-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .auth-header {
+      margin-bottom: 18px;
+    }
+
+    .auth-header h2 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .auth-header p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-soft);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 12px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: var(--indigo-700);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border);
+      background: #fcfdff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input:focus {
+      outline: none;
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.14);
+      background: #ffffff;
+    }
+
+    .form-help {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      margin-top: 5px;
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 6px;
+      padding: 12px 18px;
+    }
+
+    @media (max-width: 760px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-actions {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .btn-group {
+        width: 100%;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">⚡</div>
+        <div>
+          <h1>FlowMate</h1>
+          <p>Smart Note-to-Task Automator &amp; Productivity Hub</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill-badge" id="engineBadge">
+          <span class="pill-dot"></span>
+          <span>SQLite Persisted &bull; FastAPI Engine</span>
+        </div>
+        <div class="user-pill hidden" id="userPill">
+          <span aria-hidden="true">👤</span>
+          <span id="currentUsername"></span>
+        </div>
+        <button type="button" id="logoutBtn" class="btn-logout hidden">Log Out</button>
+      </div>
+    </header>
+
+    <section id="authView" class="auth-wrap hidden" aria-label="Authentication">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h2 id="authTitle">Welcome back</h2>
+          <p id="authSubtitle">Sign in with your username and password to access your automated tasks.</p>
+        </div>
+
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" class="auth-tab active" data-auth-mode="login" id="loginTabBtn">Sign In</button>
+          <button type="button" class="auth-tab" data-auth-mode="register" id="registerTabBtn">Create Account</button>
+        </div>
+
+        <form id="authForm">
+          <div class="form-group">
+            <label for="authUsername" class="form-label">Username</label>
+            <input
+              type="text"
+              id="authUsername"
+              class="form-input"
+              placeholder="e.g. alex_dev"
+              autocomplete="username"
+              required
+              minlength="3"
+              maxlength="32"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="authPassword" class="form-label">Password</label>
+            <input
+              type="password"
+              id="authPassword"
+              class="form-input"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              required
+              minlength="4"
+              maxlength="128"
+            />
+            <div class="form-help hidden" id="passwordHelp">3–32 character username, at least 4 characters for password.</div>
+          </div>
+
+          <button type="submit" id="authSubmitBtn" class="btn-primary btn-full">
+            <span id="authSubmitLabel">Sign In</span>
+          </button>
+
+          <div id="authBanner" class="status-banner" role="alert" aria-live="polite"></div>
+        </form>
+      </div>
+    </section>
+
+    <main id="appView" class="hidden">
+      <section class="stats-grid" aria-label="Productivity Metrics">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Tasks Automated</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-sub" id="statPendingSub">0 active in queue</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">📋</div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Completed Tasks</div>
+          <div class="stat-value" id="statCompleted">0</div>
+          <div class="stat-sub" id="statRateSub">0% completion rate</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">✅</div>
+      </div>
+
+      <div class="stat-card highlight">
+        <div>
+          <div class="stat-label">Total Time Saved</div>
+          <div class="stat-value" id="statTimeSaved">0 mins</div>
+          <div class="stat-sub" id="statTimeSub">Across all automated tasks</div>
+        </div>
+        <div class="stat-icon" aria-hidden="true">⏱️</div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Smart Note-to-Task Automator">
+      <div class="card-header">
+        <div>
+          <h2 class="card-title">Smart Note-to-Task Automator</h2>
+          <p class="card-subtitle">
+            Paste messy emails, meeting notes, or to-do dumps. FlowMate extracts tasks, assigns priorities, and recommends automations.
+          </p>
+        </div>
+      </div>
+
+      <textarea
+        id="notesInput"
+        placeholder="Paste messy notes, emails, or meeting action items here...&#10;Example:&#10;- Urgent: Reply to Sarah about the Q3 client demo today&#10;- Schedule design review meeting with Alex tomorrow&#10;- Clean up old Jira backlog and archive solved tickets"
+      ></textarea>
+
+      <div class="input-actions">
+        <div class="btn-group">
+          <button type="button" id="sampleBtn" class="btn-secondary">
+            <span>✨</span>
+            <span>Load Sample Messy Notes</span>
+          </button>
+          <button type="button" id="clearInputBtn" class="btn-ghost">Clear</button>
+        </div>
+
+        <div class="btn-group">
+          <span class="hint">Tip: Ctrl + Enter to automate</span>
+          <button type="button" id="automateBtn" class="btn-primary">
+            <span>⚡</span>
+            <span id="automateBtnLabel">Automate Tasks</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card" aria-label="Automated Task Queue">
+      <div class="tasks-toolbar">
+        <div>
+          <h2 class="card-title">Automated Workflow Queue</h2>
+          <p class="card-subtitle">Check off completed items or remove tasks anytime — your progress persists automatically.</p>
+        </div>
+
+        <div class="toolbar-actions">
+          <div class="filter-pills" role="tablist" aria-label="Task filter">
+            <button type="button" class="filter-btn active" data-filter="all">All</button>
+            <button type="button" class="filter-btn" data-filter="pending">Pending</button>
+            <button type="button" class="filter-btn" data-filter="completed">Completed</button>
+          </div>
+          <button type="button" id="clearCompletedBtn" class="btn-outline-danger">Clear Completed</button>
+          <button type="button" id="clearAllBtn" class="btn-outline-danger">Clear All</button>
+        </div>
+      </div>
+
+      <div id="taskList" class="task-list"></div>
+    </section>
+    </main>
+  </div>
+
+  <script>
+    const SAMPLE_NOTES = `Hi team, quick messy dump after our morning sync:
+- URGENT: Reply to the enterprise client email about the live demo outage ASAP
+- Schedule a product roadmap meeting with Maya and Dev for Thursday afternoon
+- Prepare Q4 investor pitch deck summary before EOD Friday
+- Submit overdue AWS cloud invoice to finance for approval
+- Fix the login redirect bug reported on staging PR #42
+- Later this week: clean up old Notion docs and archive completed sprint tickets
+- Follow up with Sarah on the onboarding form checklist`;
+
+    const authView = document.getElementById("authView");
+    const appView = document.getElementById("appView");
+    const userPill = document.getElementById("userPill");
+    const currentUsernameEl = document.getElementById("currentUsername");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const authForm = document.getElementById("authForm");
+    const authUsername = document.getElementById("authUsername");
+    const authPassword = document.getElementById("authPassword");
+    const authTitle = document.getElementById("authTitle");
+    const authSubtitle = document.getElementById("authSubtitle");
+    const authSubmitBtn = document.getElementById("authSubmitBtn");
+    const authSubmitLabel = document.getElementById("authSubmitLabel");
+    const authBanner = document.getElementById("authBanner");
+    const passwordHelp = document.getElementById("passwordHelp");
+    const authTabs = document.querySelectorAll(".auth-tab");
+
+    const notesInput = document.getElementById("notesInput");
+    const sampleBtn = document.getElementById("sampleBtn");
+    const clearInputBtn = document.getElementById("clearInputBtn");
+    const automateBtn = document.getElementById("automateBtn");
+    const automateBtnLabel = document.getElementById("automateBtnLabel");
+    const statusBanner = document.getElementById("statusBanner");
+    const taskList = document.getElementById("taskList");
+    const statTotal = document.getElementById("statTotal");
+    const statPendingSub = document.getElementById("statPendingSub");
+    const statCompleted = document.getElementById("statCompleted");
+    const statRateSub = document.getElementById("statRateSub");
+    const statTimeSaved = document.getElementById("statTimeSaved");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const clearCompletedBtn = document.getElementById("clearCompletedBtn");
+    const clearAllBtn = document.getElementById("clearAllBtn");
+
+    let authMode = "login";
+    let currentTasks = [];
+    let currentFilter = "all";
+    const expandedPreviews = new Set();
+
+    function showAuthBanner(message, type = "error") {
+      authBanner.textContent = message;
+      authBanner.className = `status-banner visible ${type}`;
+    }
+
+    function hideAuthBanner() {
+      authBanner.className = "status-banner";
+      authBanner.textContent = "";
+    }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      hideAuthBanner();
+      authTabs.forEach((tab) => {
+        tab.classList.toggle("active", tab.dataset.authMode === mode);
+      });
+      if (mode === "register") {
+        authTitle.textContent = "Create your FlowMate account";
+        authSubtitle.textContent = "Register a username and password to save your automated tasks privately.";
+        authSubmitLabel.textContent = "Create Account";
+        authPassword.setAttribute("autocomplete", "new-password");
+        passwordHelp.classList.remove("hidden");
+      } else {
+        authTitle.textContent = "Welcome back";
+        authSubtitle.textContent = "Sign in with your username and password to access your automated tasks.";
+        authSubmitLabel.textContent = "Sign In";
+        authPassword.setAttribute("autocomplete", "current-password");
+        passwordHelp.classList.add("hidden");
+      }
+    }
+
+    function setSignedOutUI() {
+      currentTasks = [];
+      updateStats({ total_tasks: 0, completed_tasks: 0, total_minutes_saved: 0 });
+      taskList.innerHTML = "";
+      notesInput.value = "";
+      hideBanner();
+      appView.classList.add("hidden");
+      userPill.classList.add("hidden");
+      logoutBtn.classList.add("hidden");
+      currentUsernameEl.textContent = "";
+      authView.classList.remove("hidden");
+    }
+
+    function setSignedInUI(user) {
+      authView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      currentUsernameEl.textContent = user.username;
+      userPill.classList.remove("hidden");
+      logoutBtn.classList.remove("hidden");
+      hideAuthBanner();
+    }
+
+    function formatMinutes(totalMins) {
+      if (totalMins < 60) {
+        return `${totalMins} mins`;
+      }
+      const hours = Math.floor(totalMins / 60);
+      const mins = totalMins % 60;
+      return mins === 0 ? `${hours}h (${totalMins} mins)` : `${hours}h ${mins}m`;
+    }
+
+    function showBanner(message, type = "success") {
+      statusBanner.textContent = message;
+      statusBanner.className = `status-banner visible ${type}`;
+    }
+
+    function hideBanner() {
+      statusBanner.className = "status-banner";
+      statusBanner.textContent = "";
+    }
+
+    function updateStats(data) {
+      const total = data.total_tasks ?? 0;
+      const completed = data.completed_tasks ?? 0;
+      const minutesSaved = data.total_minutes_saved ?? 0;
+      const pending = Math.max(0, total - completed);
+      const rate = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+      statTotal.textContent = String(total);
+      statPendingSub.textContent = `${pending} active in queue`;
+      statCompleted.textContent = String(completed);
+      statRateSub.textContent = `${rate}% completion rate`;
+      statTimeSaved.textContent = formatMinutes(minutesSaved);
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    function priorityBadgeClass(priority) {
+      if (priority === "High") return "badge-high";
+      if (priority === "Low") return "badge-low";
+      return "badge-medium";
+    }
+
+    function renderTasks() {
+      const filtered = currentTasks.filter((task) => {
+        if (currentFilter === "pending") return !task.completed;
+        if (currentFilter === "completed") return task.completed;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        const emptyMessage =
+          currentTasks.length === 0
+            ? "No automated tasks yet. Click \"Load Sample Messy Notes\" above to see FlowMate in action!"
+            : `No ${currentFilter} tasks match this filter.`;
+
+        taskList.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🪄</div>
+            <h3>Nothing here yet</h3>
+            <p>${escapeHtml(emptyMessage)}</p>
+          </div>
+        `;
+        return;
+      }
+
+      taskList.innerHTML = filtered
+        .map(
+          (task) => {
+            const isOpen = expandedPreviews.has(task.id);
+            const previewText = task.automation_preview || "";
+            return `
+          <article class="task-card ${task.completed ? "completed" : ""}" data-id="${task.id}">
+            <div class="task-left">
+              <input
+                type="checkbox"
+                class="task-checkbox"
+                aria-label="Toggle task completion for ${escapeHtml(task.title)}"
+                ${task.completed ? "checked" : ""}
+                data-action="toggle"
+                data-id="${task.id}"
+              />
+              <div class="task-body">
+                <div class="task-title">${escapeHtml(task.title)}</div>
+                <div class="task-meta">
+                  <span class="badge ${priorityBadgeClass(task.priority)}">${escapeHtml(task.priority)} Priority</span>
+                  <button
+                    type="button"
+                    class="badge badge-action"
+                    data-action="preview"
+                    data-id="${task.id}"
+                    title="Click to view generated automation preview"
+                  >
+                    ⚡ ${escapeHtml(task.automation_action)} ${isOpen ? "▴" : "▾"}
+                  </button>
+                  <span class="badge badge-time">⏱ ${Number(task.minutes_saved)} min saved</span>
+                </div>
+                ${
+                  isOpen && previewText
+                    ? `<div class="task-preview">
+                        <span>${escapeHtml(previewText)}</span>
+                        <button type="button" class="btn-copy" data-action="copy-preview" data-id="${task.id}">Copy</button>
+                      </div>`
+                    : ""
+                }
+              </div>
+            </div>
+            <button
+              type="button"
+              class="btn-delete"
+              title="Delete task"
+              aria-label="Delete task ${escapeHtml(task.title)}"
+              data-action="delete"
+              data-id="${task.id}"
+            >
+              🗑️
+            </button>
+          </article>
+        `;
+          }
+        )
+        .join("");
+    }
+
+    function applyServerState(data) {
+      currentTasks = Array.isArray(data.tasks) ? data.tasks : [];
+      updateStats(data);
+      renderTasks();
+    }
+
+    async function loadTasks() {
+      try {
+        const res = await fetch("/api/tasks");
+        if (res.status === 401) {
+          setSignedOutUI();
+          return;
+        }
+        if (!res.ok) throw new Error("Failed to load tasks");
+        const data = await res.json();
+        applyServerState(data);
+      } catch (err) {
+        showBanner("Could not load saved tasks from server.", "error");
+      }
+    }
+
+    async function automateNotes() {
+      const rawText = notesInput.value.trim();
+      if (!rawText) {
+        showBanner("Please paste some messy notes or load the sample notes first.", "error");
+        notesInput.focus();
+        return;
+      }
+
+      hideBanner();
+      automateBtn.disabled = true;
+      automateBtnLabel.textContent = "Automating...";
+
+      try {
+        const res = await fetch("/api/automate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text: rawText }),
+        });
+
+        if (res.status === 401) {
+          setSignedOutUI();
+          showAuthBanner("Your session expired. Please sign in again.");
+          return;
+        }
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Failed to automate tasks");
+        }
+
+        applyServerState(data);
+        const batchMinutes = (data.created_tasks || []).reduce((acc, t) => acc + t.minutes_saved, 0);
+        const skipped = data.skipped_duplicates || 0;
+        if (data.created_count === 0 && skipped > 0) {
+          showBanner(
+            `All ${skipped} extracted task${skipped === 1 ? " is" : "s are"} already in your active queue — no duplicates added.`,
+            "success"
+          );
+        } else {
+          const skipSuffix = skipped > 0 ? ` (${skipped} duplicate${skipped === 1 ? "" : "s"} skipped)` : "";
+          showBanner(
+            `Automated ${data.created_count} task${data.created_count === 1 ? "" : "s"} — estimated ${batchMinutes} minutes saved!${skipSuffix}`,
+            "success"
+          );
+          notesInput.value = "";
+        }
+      } catch (err) {
+        showBanner(err.message || "Something went wrong while automating notes.", "error");
+      } finally {
+        automateBtn.disabled = false;
+        automateBtnLabel.textContent = "Automate Tasks";
+      }
+    }
+
+    async function toggleTask(taskId) {
+      try {
+        const res = await fetch(`/api/tasks/${taskId}/toggle`, { method: "PATCH" });
+        if (res.status === 401) {
+          setSignedOutUI();
+          return;
+        }
+        if (!res.ok) throw new Error("Failed to update task");
+        const data = await res.json();
+        applyServerState(data);
+      } catch (err) {
+        showBanner("Could not update task status.", "error");
+        await loadTasks();
+      }
+    }
+
+    async function deleteTask(taskId) {
+      try {
+        const res = await fetch(`/api/tasks/${taskId}`, { method: "DELETE" });
+        if (res.status === 401) {
+          setSignedOutUI();
+          return;
+        }
+        if (!res.ok) throw new Error("Failed to delete task");
+        const data = await res.json();
+        applyServerState(data);
+      } catch (err) {
+        showBanner("Could not delete task.", "error");
+      }
+    }
+
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      hideAuthBanner();
+
+      const username = authUsername.value.trim();
+      const password = authPassword.value;
+      if (!username || !password) {
+        showAuthBanner("Please enter both a username and password.");
+        return;
+      }
+
+      authSubmitBtn.disabled = true;
+      authSubmitLabel.textContent = authMode === "register" ? "Creating Account..." : "Signing In...";
+
+      try {
+        const endpoint = authMode === "register" ? "/api/auth/register" : "/api/auth/login";
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.detail || "Authentication failed.");
+        }
+
+        authForm.reset();
+        setSignedInUI(data.user);
+        await loadTasks();
+      } catch (err) {
+        showAuthBanner(err.message || "Authentication failed.");
+      } finally {
+        authSubmitBtn.disabled = false;
+        authSubmitLabel.textContent = authMode === "register" ? "Create Account" : "Sign In";
+      }
+    }
+
+    async function handleLogout() {
+      try {
+        await fetch("/api/auth/logout", { method: "POST" });
+      } finally {
+        setSignedOutUI();
+        setAuthMode("login");
+        authUsername.focus();
+      }
+    }
+
+    async function initAuth() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!res.ok) {
+          setSignedOutUI();
+          return;
+        }
+        const data = await res.json();
+        if (data.authenticated && data.user) {
+          setSignedInUI(data.user);
+          await loadTasks();
+        } else {
+          setSignedOutUI();
+        }
+      } catch (err) {
+        setSignedOutUI();
+      }
+    }
+
+    authTabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        setAuthMode(tab.dataset.authMode || "login");
+        authUsername.focus();
+      });
+    });
+
+    authForm.addEventListener("submit", handleAuthSubmit);
+    logoutBtn.addEventListener("click", handleLogout);
+
+    sampleBtn.addEventListener("click", () => {
+      notesInput.value = SAMPLE_NOTES;
+      hideBanner();
+      notesInput.focus();
+    });
+
+    clearInputBtn.addEventListener("click", () => {
+      notesInput.value = "";
+      hideBanner();
+      notesInput.focus();
+    });
+
+    automateBtn.addEventListener("click", automateNotes);
+
+    notesInput.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+        event.preventDefault();
+        automateNotes();
+      }
+    });
+
+    taskList.addEventListener("change", (event) => {
+      const target = event.target;
+      if (target instanceof HTMLInputElement && target.dataset.action === "toggle") {
+        toggleTask(Number(target.dataset.id));
+      }
+    });
+
+    async function clearTasks(scope) {
+      try {
+        const res = await fetch(`/api/tasks?scope=${encodeURIComponent(scope)}`, { method: "DELETE" });
+        if (res.status === 401) {
+          setSignedOutUI();
+          return;
+        }
+        if (!res.ok) throw new Error("Failed to clear tasks");
+        const data = await res.json();
+        if (scope === "all") expandedPreviews.clear();
+        applyServerState(data);
+      } catch (err) {
+        showBanner("Could not clear tasks.", "error");
+      }
+    }
+
+    taskList.addEventListener("click", async (event) => {
+      const deleteBtn = event.target.closest("[data-action='delete']");
+      if (deleteBtn) {
+        deleteTask(Number(deleteBtn.dataset.id));
+        return;
+      }
+
+      const previewBtn = event.target.closest("[data-action='preview']");
+      if (previewBtn) {
+        const id = Number(previewBtn.dataset.id);
+        if (expandedPreviews.has(id)) {
+          expandedPreviews.delete(id);
+        } else {
+          expandedPreviews.add(id);
+        }
+        renderTasks();
+        return;
+      }
+
+      const copyBtn = event.target.closest("[data-action='copy-preview']");
+      if (copyBtn) {
+        const id = Number(copyBtn.dataset.id);
+        const task = currentTasks.find((t) => t.id === id);
+        if (task && task.automation_preview && navigator.clipboard) {
+          await navigator.clipboard.writeText(task.automation_preview);
+          copyBtn.textContent = "Copied!";
+          setTimeout(() => {
+            copyBtn.textContent = "Copy";
+          }, 1200);
+        }
+      }
+    });
+
+    clearCompletedBtn.addEventListener("click", () => clearTasks("completed"));
+    clearAllBtn.addEventListener("click", () => clearTasks("all"));
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter || "all";
+        renderTasks();
+      });
+    });
+
+    initAuth();
+  </script>
+</body>
+</html>
