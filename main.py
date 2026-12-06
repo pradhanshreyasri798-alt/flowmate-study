@@ -2,22 +2,38 @@ from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 import hashlib
 import hmac
+import os
 from pathlib import Path
 import re
 import secrets
 import sqlite3
+import tempfile
+import threading
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse
+from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "flowmate.db"
+
+
+def _resolve_db_path() -> Path:
+    custom_path = os.environ.get("FLOWMATE_DB_PATH")
+    if custom_path:
+        return Path(custom_path)
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME") or not os.access(BASE_DIR, os.W_OK):
+        return Path(tempfile.gettempdir()) / "flowmate.db"
+    return BASE_DIR / "flowmate.db"
+
+
+DB_PATH = _resolve_db_path()
 INDEX_PATH = BASE_DIR / "index.html"
 SESSION_COOKIE_NAME = "flowmate_session"
 SESSION_TTL_DAYS = 7
 PBKDF2_ITERATIONS = 200_000
+_DB_INIT_LOCK = threading.Lock()
+_INITIALIZED_DB_PATH: Path | None = None
 
 
 class AutomateRequest(BaseModel):
@@ -29,7 +45,7 @@ class AuthRequest(BaseModel):
     password: str = Field(..., min_length=4, max_length=128, description="Account password")
 
 
-def get_connection() -> sqlite3.Connection:
+def _open_raw_connection() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
@@ -37,53 +53,63 @@ def get_connection() -> sqlite3.Connection:
 
 
 def init_db() -> None:
-    with get_connection() as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                username TEXT NOT NULL UNIQUE COLLATE NOCASE,
-                password_hash TEXT NOT NULL,
-                created_at TEXT NOT NULL
+    global _INITIALIZED_DB_PATH
+    with _DB_INIT_LOCK:
+        DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with _open_raw_connection() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS users (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                    password_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL
+                )
+                """
             )
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS sessions (
-                token TEXT PRIMARY KEY,
-                user_id INTEGER NOT NULL,
-                created_at TEXT NOT NULL,
-                expires_at TEXT NOT NULL,
-                FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS sessions (
+                    token TEXT PRIMARY KEY,
+                    user_id INTEGER NOT NULL,
+                    created_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+                )
+                """
             )
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS tasks (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                user_id INTEGER NOT NULL DEFAULT 0,
-                title TEXT NOT NULL,
-                priority TEXT NOT NULL,
-                automation_action TEXT NOT NULL,
-                automation_preview TEXT NOT NULL DEFAULT '',
-                minutes_saved INTEGER NOT NULL,
-                category TEXT NOT NULL DEFAULT 'Workflow',
-                completed INTEGER NOT NULL DEFAULT 0,
-                created_at TEXT NOT NULL
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS tasks (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id INTEGER NOT NULL DEFAULT 0,
+                    title TEXT NOT NULL,
+                    priority TEXT NOT NULL,
+                    automation_action TEXT NOT NULL,
+                    automation_preview TEXT NOT NULL DEFAULT '',
+                    minutes_saved INTEGER NOT NULL,
+                    category TEXT NOT NULL DEFAULT 'Workflow',
+                    completed INTEGER NOT NULL DEFAULT 0,
+                    created_at TEXT NOT NULL
+                )
+                """
             )
-            """
-        )
-        columns = {
-            row["name"]
-            for row in conn.execute("PRAGMA table_info(tasks)").fetchall()
-        }
-        if "user_id" not in columns:
-            conn.execute("ALTER TABLE tasks ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0")
-        if "automation_preview" not in columns:
-            conn.execute("ALTER TABLE tasks ADD COLUMN automation_preview TEXT NOT NULL DEFAULT ''")
-        conn.commit()
+            columns = {
+                row["name"]
+                for row in conn.execute("PRAGMA table_info(tasks)").fetchall()
+            }
+            if "user_id" not in columns:
+                conn.execute("ALTER TABLE tasks ADD COLUMN user_id INTEGER NOT NULL DEFAULT 0")
+            if "automation_preview" not in columns:
+                conn.execute("ALTER TABLE tasks ADD COLUMN automation_preview TEXT NOT NULL DEFAULT ''")
+            conn.commit()
+        _INITIALIZED_DB_PATH = DB_PATH
+
+
+def get_connection() -> sqlite3.Connection:
+    if _INITIALIZED_DB_PATH != DB_PATH:
+        init_db()
+    return _open_raw_connection()
 
 
 @asynccontextmanager
@@ -529,10 +555,14 @@ def _fetch_tasks_and_stats(conn: sqlite3.Connection, user_id: int) -> dict[str, 
 
 
 @app.get("/")
-def serve_index() -> FileResponse:
-    if not INDEX_PATH.exists():
-        raise HTTPException(status_code=404, detail="index.html not found")
-    return FileResponse(INDEX_PATH, headers={"Cache-Control": "no-store"})
+def serve_index() -> HTMLResponse:
+    for candidate in (INDEX_PATH, Path.cwd() / "index.html"):
+        if candidate.exists():
+            return HTMLResponse(
+                content=candidate.read_text(encoding="utf-8"),
+                headers={"Cache-Control": "no-store"},
+            )
+    raise HTTPException(status_code=404, detail="index.html not found")
 
 
 @app.get("/api/auth/me")
